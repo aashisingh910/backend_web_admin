@@ -18,6 +18,7 @@ const incentiveRoutes = require("./module/incentives/incentive.routes");
 const managerAuthRoutes = require("./module/auth/managerAuth.routes");
 const managerDashboardRoutes = require("./module/managerDashboard/managerDashboard.routes");
 const managerScopedRoutes = require("./module/managerScoped/manager.routes");
+const staffRoutes = require("./module/staff/staff.routes");
 
 const app = express();
 
@@ -37,6 +38,8 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/api/aashi/notices", noticeRoutes);
 app.use("/api/aashi/incentives", incentiveRoutes);
 app.use("/api/aashi/auth", managerAuthRoutes);
+// Staff self-service API (STAFF role required)
+app.use("/api/aashi/staff", staffRoutes);
 // Unified manager-scoped API (token → store resolution, MANAGER role required)
 app.use("/api/aashi/manager", managerScopedRoutes);
 // Legacy single-endpoint dashboard — kept for backward compat, superseded above
