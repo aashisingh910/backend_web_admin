@@ -1,15 +1,19 @@
 const router = require("express").Router();
 const managerAuthController = require("./managerAuth.controller");
+const staffAuthController = require("./staffAuth.controller");
 const auth = require("../../middleware/auth");
 const Manager = require("../manager/models/manager.model");
 
-// Logged-in user check
+// ── Auth: logged-in user info ─────────────────────────────────────────────────
 router.get("/me", auth, managerAuthController.getMe);
 
-// Manager login without password
+// ── Manager login (no password) ───────────────────────────────────────────────
 router.post("/manager/login", managerAuthController.loginManagerWithoutPassword);
 
-// Debug: list all active managers — remove after verifying MongoDB connection
+// ── Staff login (no password) ─────────────────────────────────────────────────
+router.post("/staff/login", staffAuthController.loginStaffWithoutPassword);
+
+// ── Debug routes (remove after verifying DB) ──────────────────────────────────
 router.get("/manager/debug/list", async (req, res) => {
   try {
     const managers = await Manager.find({ role: "MANAGER", status: "ACTIVE" })
@@ -22,7 +26,6 @@ router.get("/manager/debug/list", async (req, res) => {
   }
 });
 
-// Debug: show test login bodies for all active managers
 router.get("/manager/debug/test-logins", async (req, res) => {
   try {
     const managers = await Manager.find({ role: "MANAGER", status: "ACTIVE" })
@@ -31,11 +34,7 @@ router.get("/manager/debug/test-logins", async (req, res) => {
       .lean();
 
     const data = managers.map((m) => ({
-      canLogin:
-        Boolean(m.employeeCode) &&
-        Boolean(m.email) &&
-        Boolean(m.contactNumber) &&
-        Boolean(m.storeCode),
+      canLogin: Boolean(m.employeeCode) && Boolean(m.email) && Boolean(m.contactNumber) && Boolean(m.storeCode),
       name: m.name,
       storeCode: m.storeCode,
       storeName: m.storeName,
