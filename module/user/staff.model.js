@@ -89,7 +89,18 @@ const staffSchema = new mongoose.Schema(
       default: 0,
     },
     badges: {
-      type: [String],
+      type: [
+        {
+          badgeId: String,
+          badgeName: String,
+          badgeIcon: String,
+          badgeColor: String,
+          description: String,
+          courseId: String,
+          courseTitle: String,
+          awardedAt: Date,
+        },
+      ],
       default: [],
     },
   },

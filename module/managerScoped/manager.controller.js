@@ -1,4 +1,5 @@
 const service = require("./manager.service");
+const managerCourseService = require("../manager/managerCourse.service");
 
 const send = (res, data, message = "Success") =>
   res.status(200).json({ success: true, message, data });
@@ -43,7 +44,7 @@ exports.getTargets = async (req, res) => {
 
 exports.getCourses = async (req, res) => {
   try {
-    send(res, await service.getCourses());
+    send(res, await managerCourseService.getManagerStoreCourses(req.user, req.query));
   } catch (e) {
     fail(res, e, "Failed to load courses");
   }
