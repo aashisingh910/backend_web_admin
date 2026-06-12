@@ -17,6 +17,11 @@ const requireStaff = (user) => {
     error.statusCode = 400;
     throw error;
   }
+  if (!user.storeCode) {
+    const error = new Error("Staff storeCode missing in token");
+    error.statusCode = 400;
+    throw error;
+  }
   return user.employeeCode;
 };
 
@@ -35,8 +40,17 @@ const monthRange = (month) => {
 
 const getMyProfile = async (user) => {
   const employeeCode = requireStaff(user);
+  if (!user.storeCode) {
+    const error = new Error("Staff storeCode missing in token");
+    error.statusCode = 400;
+    throw error;
+  }
 
-  const staff = await Staff.findOne({ employeeCode, status: "ACTIVE" }).lean();
+  const staff = await Staff.findOne({
+    employeeCode,
+    storeCode: user.storeCode,
+    status: "ACTIVE",
+  }).lean();
   if (!staff) {
     const error = new Error("Staff profile not found");
     error.statusCode = 404;
@@ -80,6 +94,7 @@ const getMyIncentives = async (user, filters = {}) => {
     "store.storeCode": user.storeCode,
   };
   if (filters.month) query.incentiveMonth = filters.month;
+  else if (filters.incentiveMonth) query.incentiveMonth = filters.incentiveMonth;
 
   return await Incentive.find(query).sort({ incentiveMonth: -1 }).lean();
 };

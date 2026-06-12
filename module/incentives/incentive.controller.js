@@ -74,7 +74,18 @@ exports.markIncentivePaid = async (req, res) => {
 
 exports.getMyIncentives = async (req, res) => {
   try {
-    const incentives = await incentiveService.getMyIncentives(req.params.employeeCode, req.query);
+    const requestedEmployeeCode = String(req.params.employeeCode || "").trim();
+    const userRole = String(req.user?.role || "").toUpperCase();
+
+    if (userRole === "STAFF") {
+      if (!requestedEmployeeCode || requestedEmployeeCode !== req.user.employeeCode) {
+        const error = new Error("Access denied to other employee incentives");
+        error.statusCode = 403;
+        throw error;
+      }
+    }
+
+    const incentives = await incentiveService.getMyIncentives(requestedEmployeeCode, req.user, req.query);
     res.status(200).json({ success: true, count: incentives.length, data: incentives });
   } catch (error) {
     res.status(error.statusCode || 500).json({ success: false, message: error.message || "Failed to fetch my incentives" });

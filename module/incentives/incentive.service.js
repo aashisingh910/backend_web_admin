@@ -110,8 +110,16 @@ const markIncentivePaid = async ({ incentiveId, transactionReference, paidAmount
   return incentive;
 };
 
-const getMyIncentives = async (employeeCode, filters = {}) => {
-  const query = { status: "ACTIVE", "employee.employeeCode": String(employeeCode) };
+const getMyIncentives = async (employeeCode, user = null, filters = {}) => {
+  const query = {
+    status: "ACTIVE",
+    "employee.employeeCode": String(employeeCode).trim(),
+  };
+
+  if (user?.role === "MANAGER") {
+    query["store.storeCode"] = user.storeCode;
+  }
+
   if (filters.incentiveMonth) query.incentiveMonth = filters.incentiveMonth;
   return await Incentive.find(query).sort({ incentiveMonth: -1 }).lean();
 };
